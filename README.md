@@ -1,29 +1,23 @@
 # VidUz
 
-VidUz is a website for sharing videos, memes and other entertainment content.
+A website for sharing videos, memes and entertainment content.
 
-> **Status:** Work in progress. Not ready for production use.
+**Status:** Work in progress.
 
 ## Planned features
-- Upload and watch videos
-- Share memes and images
-- User accounts
+- Watch and share videos
+- Share memes
 - Likes and comments
-- Search and categories
+- Search
 
 ## Tech stack
-- Frontend: [...]
-- Backend: [...]
-- Database: [...]
+- HTML
 
-## Getting started
-git clone https://github.com/afzalbekoktamjonov-ai/VidUz.git
-cd VidUz
-[install command]
-[run command]
+## How to run
+Download the project and open index.html in your browser.
 
 ## Contributing
-Contributions are welcome. Please open an issue to report bugs or suggest features.
+Suggestions are welcome. Please open an issue.
 
 ## License
 MIT
