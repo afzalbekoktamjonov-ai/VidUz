@@ -7,42 +7,69 @@
 <style>
 body{margin:0;padding:16px;background:#0a0a0f;color:#f0f0f5;font-family:sans-serif}
 h1{color:#ff4d6d}
-input{width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #2a2a3a;background:#13131a;color:#fff}
+input,button{width:100%;box-sizing:border-box;padding:12px;border-radius:8px;margin-bottom:8px;font-size:16px}
+input{border:1px solid #2a2a3a;background:#13131a;color:#fff}
+button{border:0;background:#7c3aed;color:#fff}
 .card{background:#1a1a24;border-radius:12px;padding:12px;margin-top:16px}
-iframe,video{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}
-button{background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:8px 14px}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}
 </style>
 </head>
 <body>
 <h1>VidUz</h1>
+<form id="form">
+<input id="title" placeholder="Video nomi" maxlength="100" required>
+<input id="link" placeholder="YouTube havolasi" required>
+<button>Video yuborish</button>
+</form>
+<p id="msg"></p>
 <input id="search" placeholder="Qidirish...">
 <div id="list"></div>
 <script>
-const videos = [
- {title:"YouTube namuna video", type:"youtube", url:"https://www.youtube.com/embed/dQw4w9WgXcQ", likes:0},
- {title:"COLDPLAY - PARADISE", type:"youtube", url:"https://www.youtube.com/embed/1G4isv_Fylg", likes:0},
- {title:"Yuklangan video", type:"upload", url:"https://www.w3schools.com/html/mov_bbb.mp4", likes:0}
-];
-const list = document.getElementById('list');
-const search = document.getElementById('search');
+const API='https://rbhfshszjaktxznhofbk.supabase.co/rest/v1/videos';
+const KEY='sb_publishable_sDXuTnd8_Eyb1X5oLi_Liw_XsqeZmd-';
+const $=id=>document.getElementById(id);
+let videos=[];
 
 function render(){
-  const q = search.value.toLowerCase();
-  list.innerHTML = '';
-  videos.filter(v => v.title.toLowerCase().includes(q)).forEach(v => {
-    const card = document.createElement('div');
-    card.className = 'card';
-    const player = v.type === 'youtube'
-      ? `<iframe src="${v.url}" allowfullscreen></iframe>`
-      : `<video src="${v.url}" controls></video>`;
-    card.innerHTML = `${player}<h3>${v.title}</h3><button>❤️ ${v.likes}</button>`;
-    const btn = card.querySelector('button');
-    btn.onclick = () => { v.likes++; btn.textContent = '❤️ ' + v.likes; };
-    list.appendChild(card);
+  const q=$('search').value.toLowerCase();
+  $('list').innerHTML='';
+  videos.filter(v=>v.title.toLowerCase().includes(q)).forEach(v=>{
+    const card=document.createElement('div');
+    card.className='card';
+    const frame=document.createElement('iframe');
+    frame.src='https://www.youtube.com/embed/'+v.youtube_id;
+    frame.allowFullscreen=true;
+    const h=document.createElement('h3');
+    h.textContent=v.title;
+    card.append(frame,h);
+    $('list').append(card);
   });
 }
-search.oninput = render;
-render();
+
+async function load(){
+  try{
+    const r=await fetch(API+'?select=title,youtube_id&order=created_at.desc',{headers:{apikey:KEY}});
+    if(!r.ok) throw 0;
+    videos=await r.json();
+    render();
+    if(!videos.length) $('list').textContent="Hozircha video yo'q.";
+  }catch(e){$('list').textContent="Videolarni yuklab bo'lmadi.";}
+}
+
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  const m=$('link').value.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+  if(!m){$('msg').textContent="YouTube havolasi noto'g'ri.";return;}
+  try{
+    const r=await fetch(API,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({title:$('title').value.trim(),youtube_id:m[1]})});
+    if(!r.ok) throw 0;
+    $('msg').textContent="Yuborildi! Tasdiqlangach ko'rinadi.";
+    e.target.reset();
+  }catch(err){$('msg').textContent="Xatolik yuz berdi.";}
+};
+$('search').oninput=render;
+load();
 </script>
 </body>
 </html>
